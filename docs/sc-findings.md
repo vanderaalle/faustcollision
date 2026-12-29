@@ -48,6 +48,7 @@ not yet confirmed by a render. Kind: **bug?** (looks unintended), **undocumented
 | 34 | `Gendy2`, `Gendy3` (amplitude walks) | `Gendyn_mirroring` folds a value d below `lower` to d above 0, not above `lower`: for [-1, 1], -1 - d becomes 1 + d (outside the range) | bug? | measured, source |
 | 35 | `NRand` (default arguments) | the default `n = 0` returns NaN: the constructor divides the sum of no draws by 0 | bug? | measured, source |
 | 36 | `EnvGen` (gate 0 at start, `doneAction: 2`) | the constructor's step calls DoneAction (the not-started stage counts as past the last), and it has no effect: the synth runs until a triggered envelope finishes | convention | measured, source |
+| 37 | `BPeakEQ`, `BLowShelf`, `BHiShelf` (audio-rate inputs) | output depends on whether an input is also used elsewhere: the output buffer can be one of the inputs, overwritten before it is read | bug? | measured, source |
 
 ## 1. `Amplitude.kr` with an audio-rate input releases 64× too fast
 
@@ -642,3 +643,18 @@ first triggered envelope, e.g. sample 21631 on the impulse signal).
 - Source: `server/plugins/LFUGens.cpp` `EnvGen_Ctor`, `EnvGen_nextSegment` (branch order).
 - Translation: reproduced (the port gates on the DoneAction calls of running steps only).
 
+## 37. BEQSuite filters can overwrite their own audio-rate inputs
+
+With all inputs at audio rate these filters write three output samples for each coefficient
+sample they read. They are defined with `DefineSimpleUnit`, so the output may share a wire
+buffer with an input that nothing else uses; the filter then reads its own output as `freq`,
+`rq`/`rs` or `db`. The shelves reached 1e26 in one graph.
+
+Measured (NRT, 3.13.0 and develop 9311a66eb): `BPeakEQ`, `BLowShelf` and `BHiShelf` with
+`SinOsc.ar` inputs differ on every sample after the first block's start when the inputs are
+also sent to `Out`. On develop, `DefineSimpleCantAliasUnit` for the three removes the
+difference. The other BEQSuite filters did not differ in this test, but upstream issue 5928
+reports the same for `BLowPass`.
+
+- Source: `server/plugins/FilterUGens.cpp`, `PluginLoad`.
+- Translation: the port gives the output for unshared buffers (inputs also used elsewhere).

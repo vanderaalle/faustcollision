@@ -38,6 +38,9 @@ channel then releases from 0.5756 to 0 over 589 samples (12 ms = 576 requested; 
 is read per block). The audio-rate gate channel drops from 0.5758 straight to 0 at sample
 2418 and stays there: no release segment at all.
 
+On develop (9311a66eb, 3.15.0-dev) the audio-rate gate channel instead holds its level
+(0.5652) until the end of the render (5 s): the release never happens.
+
 ## Cause
 
 `EnvGen_next_aa` (`server/plugins/LFUGens.cpp:2910`) checks the gate inside the

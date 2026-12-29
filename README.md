@@ -105,8 +105,9 @@ floors, census): `docs/method.md`.
 ## Findings
 
 Porting at this level of detail surfaces behaviour of scsynth that its documentation
-does not state, some of it likely bugs: `docs/sc-findings.md` (with source references and
-reproducers; drafts of upstream issues in `docs/issues/`). 36 findings so far, most of them
+does not state. **The likely SuperCollider bugs, with reproducers and their status on the
+current develop branch, are listed in [docs/issues](docs/issues/README.md)**; all the findings,
+with source references, are in `docs/sc-findings.md`. 37 findings so far, most of them
 measured on renders, among them buffer over-reads in fifteen `.ar` UGens fed a constant or
 control-rate input, an allpass that is not one (APF), and filters whose audio-rate inputs
 are read from the wrong samples (BEQSuite). Faust pitfalls met along the way
